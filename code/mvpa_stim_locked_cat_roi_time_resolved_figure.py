@@ -62,12 +62,13 @@ def save_fig_mvpa_stim_locked_cat_roi_time_resolved(
                     linewidth=0,
                 )
         ax.axhline(0.5, color="0.25", linewidth=0.8)
+        ax.set_ylim(0.45, 0.70)
         ax.set_xlabel("time from stimulus (s)")
         ax.set_title(ROI_LABELS[roi].title())
         setup_axis(ax)
     axes[0].set_ylabel("AUC")
     axes[-1].legend(frameon=False, ncol=1, loc="upper left")
-    fig.suptitle("Time-Resolved Category Decoding by Sensor Region")
+    fig.suptitle("Experiment 1: Train Category Decoding by Sensor Region")
     fig.tight_layout()
     path = figures_dir / "mvpa_stim_locked_cat_roi_time_resolved_auc.png"
     fig.savefig(path, dpi=150, bbox_inches="tight")

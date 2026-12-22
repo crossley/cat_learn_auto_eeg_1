@@ -48,8 +48,7 @@ def save_fig_mvpa_stim_feedback_cat_tg(
     fig_5x5_paths: dict[str, Path] = {}
     day_grid = [1, 2, 3, 4, 5]
     direction_order = ["stim_to_feedback", "feedback_to_stim"]
-    vmin = float(matrix_day_pair_df["auc_mean"].min())
-    vmax = float(matrix_day_pair_df["auc_mean"].max())
+    vmin, vmax = 0.40, 0.70
     for direction in direction_order:
         d_dir = matrix_day_pair_df[matrix_day_pair_df["direction"] == direction].copy()
         if d_dir.empty:
@@ -107,7 +106,7 @@ def save_fig_mvpa_stim_feedback_cat_tg(
                 if j != 0:
                     ax.set_yticklabels([])
         fig.suptitle(
-            f"Cross-Epoch Temporal Generalization by Day Pair (A/B) - "
+            f"Experiment 1: Cross-Epoch Temporal Generalization by Day Pair (A/B) - "
             f"{_direction_label(direction)}"
         )
         fig.subplots_adjust(

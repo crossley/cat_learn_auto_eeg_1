@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 from sklearn.exceptions import ConvergenceWarning as SklearnConvergenceWarning
-from mne.decoding import GeneralizingEstimator
+from mne.decoding import GeneralizingEstimator, cross_val_multiscore
 from sklearn.model_selection import StratifiedKFold
 
 try:
@@ -227,17 +227,24 @@ def process_feedback_day_pair(pair_item: dict, random_state: int):
     X_train, y_train = balanced_day_subset(
         X_train_all, y_train_all, n_per_class=n_per_class, rng=rng_pair
     )
-    X_test, y_test = balanced_day_subset(
-        X_test_all, y_test_all, n_per_class=n_per_class, rng=rng_pair
-    )
-
     clf = build_clf(random_state=random_state)
     ge = GeneralizingEstimator(clf, scoring="roc_auc", n_jobs=1, verbose=False)
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", SklearnConvergenceWarning)
-            ge.fit(X_train, y_train)
-            mat_transfer = ge.score(X_test, y_test)
+            if d_train == d_test:
+                cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=pair_seed)
+                fold_matrices = cross_val_multiscore(
+                    ge, X_train, y_train, cv=cv, n_jobs=1, verbose=False
+                )
+                mat_transfer = np.nanmean(fold_matrices, axis=0)
+                y_test = y_train
+            else:
+                X_test, y_test = balanced_day_subset(
+                    X_test_all, y_test_all, n_per_class=n_per_class, rng=rng_pair
+                )
+                ge.fit(X_train, y_train)
+                mat_transfer = ge.score(X_test, y_test)
     except Exception as exc:
         return {
             "ok": False,
@@ -260,6 +267,7 @@ def process_feedback_day_pair(pair_item: dict, random_state: int):
             "n_per_class": int(n_per_class),
             "n_train_trials_used": int(len(y_train)),
             "n_test_trials_used": int(len(y_test)),
+            "evaluation": "cross_validated" if d_train == d_test else "cross_day_transfer",
             "diag_mean_auc": float(np.nanmean(np.diag(mat_transfer))),
         },
         "t": t_train,

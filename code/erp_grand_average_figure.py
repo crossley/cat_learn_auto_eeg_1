@@ -155,6 +155,7 @@ def plot_publication_day_grid(evoked_map, title, fig_path):
             )
             ax.set_title(f"Day {day}")
             ax.set_xlim(-0.1, 0.8)
+            ax.set_ylim(-10.0, 10.0)
             for txt in list(ax.texts):
                 if "ave" in txt.get_text():
                     txt.remove()
@@ -290,8 +291,8 @@ def save_fig_erp_grand_average(
     paths = {}
     paths["stim_all"] = plot_publication_day_grid(
         require_evoked_map(d_grand_plot, "stim", "all"),
-        title="Stimulus-Locked ERPs",
-        fig_path=figures_dir / "erp_grand_average_stim_all.png",
+        title="Experiment 1: Stimulus-Locked Training ERPs",
+        fig_path=figures_dir / "erp_grand_average_stim_train_all.png",
     )
     paths["gfp_stim_all"] = plot_gfp_stim_all(output_dir, figures_dir)
     paths["feedback_all"] = plot_publication_day_grid(

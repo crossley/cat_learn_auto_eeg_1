@@ -12,6 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
+from matplotlib.colors import TwoSlopeNorm
 import numpy as np
 import pandas as pd
 
@@ -115,8 +116,7 @@ def save_fig_mvpa_stim_locked_cat_tg(
 
     day_grid = sorted({1, 2, 3, 4, 5})
     fig, axes = plt.subplots(5, 5, figsize=(18, 16), squeeze=False)
-    vmin = float(d_mat["auc_mean"].min())
-    vmax = float(d_mat["auc_mean"].max())
+    auc_norm = TwoSlopeNorm(vmin=0.44, vcenter=0.50, vmax=0.64)
     im = None
     for i, train_day in enumerate(day_grid):
         for j, test_day in enumerate(day_grid):
@@ -143,9 +143,8 @@ def save_fig_mvpa_stim_locked_cat_tg(
                     float(pivot.index.min()),
                     float(pivot.index.max()),
                 ],
-                vmin=vmin,
-                vmax=vmax,
-                cmap="viridis",
+                norm=auc_norm,
+                cmap="RdBu_r",
             )
             ax.axvline(0.0, color="white", linestyle=":", linewidth=0.8)
             ax.axhline(0.0, color="white", linestyle=":", linewidth=0.8)
@@ -154,7 +153,7 @@ def save_fig_mvpa_stim_locked_cat_tg(
                 ax.set_xlabel("Test Time (s)")
             if j == 0:
                 ax.set_ylabel("Train Time (s)")
-    fig.suptitle("Cross-Day Temporal Generalization by Day Pair (AUC)")
+    fig.suptitle("Experiment 1: Stimulus-Locked Cross-Day Temporal Generalization (AUC)")
     fig.subplots_adjust(
         top=0.94,
         bottom=0.05,
@@ -164,7 +163,7 @@ def save_fig_mvpa_stim_locked_cat_tg(
         hspace=0.35,
     )
     cax = fig.add_axes([0.92, 0.12, 0.015, 0.74])
-    fig.colorbar(im, cax=cax, label="AUC")
+    fig.colorbar(im, cax=cax, label="AUC (chance = 0.50)")
     fig.savefig(fig_cross_timegen, dpi=150, bbox_inches="tight")
     plt.close(fig)
 

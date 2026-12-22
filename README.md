@@ -73,6 +73,8 @@ There is deliberately no all-in-one runner.
 |---|---|
 | `erp_grand_average_analysis.py` | Compute core grand-average ERP outputs |
 | `erp_grand_average_figure.py` | Plot core grand-average ERP figures |
+| `erp_stim_locked_cluster_analysis.py` | Compute matched spatiotemporal ERP cluster tests |
+| `erp_stim_locked_heatmap_figure.py` | Plot channel-time ERP heatmaps and cluster outlines |
 
 ### MVPA (`mvpa_`)
 
@@ -80,6 +82,9 @@ There is deliberately no all-in-one runner.
 |---|---|
 | `mvpa_stim_locked_cat_time_resolved_analysis.py` | Compute stimulus-locked category decoding outputs |
 | `mvpa_stim_locked_cat_time_resolved_figure.py` | Plot stimulus-locked category decoding figures |
+| `mvpa_stim_locked_cat_sensor_set_time_resolved_figure.py` | Plot matched all/visual/central/frontal decoding |
+| `mvpa_stim_locked_cat_peak_behavior_analysis.py` | Compute auditable early/late peak and behavior summaries |
+| `mvpa_stim_locked_cat_peak_behavior_figure.py` | Plot matched peak and behavior summaries |
 | `mvpa_feedback_locked_cat_time_resolved_analysis.py` | Extract feedback-locked category decoding diagonals |
 | `mvpa_feedback_locked_cat_time_resolved_figure.py` | Plot feedback-locked category decoding figures |
 | `mvpa_stim_locked_cat_tg_analysis.py` | Compute cross-day TG outputs |
