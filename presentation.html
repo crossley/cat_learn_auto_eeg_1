@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradual drift or abrupt switch? — Procedural category learning EEG</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --ink:#e8edf3; --muted:#9aa7b4;
+    --accent:#7c6cf0; --accent2:#39b3a6; --warn:#e0a458; --line:#242c37;
+    --good:#4fb477; --bad:#d9636b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    overflow:hidden;
+  }
+  #deck{height:100vh;width:100vw;position:relative}
+  .slide{
+    position:absolute; inset:0; display:none;
+    flex-direction:column; padding:2.4vh 3.2vw 1.6vh;
+  }
+  .slide.on{display:flex; animation:fade .25s ease}
+  @keyframes fade{from{opacity:.2}to{opacity:1}}
+  h1{font-size:clamp(24px,3.4vw,44px); margin:0 0 .3em; line-height:1.12}
+  h2{font-size:clamp(19px,2.3vw,30px); margin:0 0 .15em; font-weight:650}
+  .kicker{color:var(--accent); font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; font-size:clamp(11px,1.1vw,13px); margin-bottom:.5em}
+  .figwrap{flex:1; min-height:0; display:flex; align-items:center; justify-content:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px; margin:.4em 0}
+  .figwrap img{max-width:100%; max-height:100%; object-fit:contain; border-radius:6px}
+  .cap{display:flex; gap:1.4em; align-items:flex-start; font-size:clamp(12.5px,1.35vw,16px)}
+  .cap .col{flex:1}
+  .cap b{color:var(--accent2)}
+  .cap .take b{color:var(--warn)}
+  .lead{max-width:60ch}
+  .grid2{display:flex; gap:2.2em; flex:1; min-height:0}
+  .grid2 .col{flex:1; display:flex; flex-direction:column; justify-content:center}
+  ul{margin:.3em 0 .3em 1.1em; padding:0}
+  li{margin:.5em 0}
+  .big li{font-size:clamp(15px,1.7vw,21px)}
+  .tag{display:inline-block; font-size:.72em; font-weight:700; padding:.15em .6em;
+    border-radius:999px; vertical-align:middle; margin-left:.5em}
+  .tag.grad{background:rgba(124,108,240,.18); color:#b3a8ff; border:1px solid #4b3fa8}
+  .tag.abr{background:rgba(224,164,88,.16); color:#f0c088; border:1px solid #8a6532}
+  .tag.ctrl{background:rgba(79,180,119,.15); color:#7fd6a2; border:1px solid #2f6b47}
+  .tag.expl{background:rgba(154,167,180,.14); color:#c2cdd8; border:1px solid #46505c}
+  .two-hyp{display:flex; gap:1.6em; flex:1; min-height:0; align-items:stretch}
+  .card{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:1.4em 1.6em; display:flex; flex-direction:column}
+  .card h3{margin:.1em 0 .5em; font-size:clamp(17px,2vw,25px)}
+  .card.g{border-top:4px solid var(--accent)}
+  .card.a{border-top:4px solid var(--warn)}
+  .card .spark{font-size:2.4em; margin:.1em 0}
+  footer{display:flex; justify-content:space-between; align-items:center;
+    color:var(--muted); font-size:12px; padding-top:.4em; border-top:1px solid var(--line)}
+  .dot{color:var(--muted)}
+  kbd{background:#222a35; border:1px solid var(--line); border-bottom-width:2px;
+    border-radius:5px; padding:.05em .45em; font-size:.85em}
+  #bar{position:fixed; top:0; left:0; height:3px; background:var(--accent); z-index:9; transition:width .2s}
+  .muted{color:var(--muted)}
+  .pillrow{display:flex; gap:.5em; flex-wrap:wrap; margin:.4em 0}
+  .pill{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.35em .7em; font-size:.86em}
+  table.syn{border-collapse:collapse; width:100%; font-size:clamp(12px,1.3vw,15.5px)}
+  table.syn td,table.syn th{border-bottom:1px solid var(--line); padding:.5em .6em; text-align:left; vertical-align:top}
+  table.syn th{color:var(--muted); font-weight:600}
+  .lean-a{color:var(--warn); font-weight:700}
+  .lean-g{color:#b3a8ff; font-weight:700}
+  .lean-n{color:var(--good); font-weight:700}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide on">
+  <div class="kicker">EEG · Procedural category learning · 5 sessions across ~20 days</div>
+  <h1>Gradual drift, or an abrupt switch?</h1>
+  <p class="lead" style="font-size:clamp(16px,1.9vw,23px)">
+    Tracking the neural signature of automaticity as it forms — and asking whether
+    it arrives as a <span class="lean-g">continuous restructuring</span> or a
+    <span class="lean-a">discrete transition</span> to a qualitatively new state.</p>
+  <div class="grid2" style="flex:0">
+    <div class="col">
+      <div class="pillrow">
+        <span class="pill">II category structure</span>
+        <span class="pill">EEG on days ≈1, 5, 10, 15, 20 → <b>D1–D5</b></span>
+        <span class="pill">25 accumulated blocks</span>
+      </div>
+      <p class="muted" style="margin:.2em 0">Six converging analysis families: ERP · connectivity · linear MVPA · GRU MVPA · RSA · resting-state control.</p>
+    </div>
+  </div>
+  <footer><span>Procedural Category Learning — Automaticity EEG</span><span class="dot">▶ arrows / space to advance</span></footer>
+</section>
+
+<!-- 2 THE QUESTION -->
+<section class="slide">
+  <div class="kicker">The question</div>
+  <h1>Two ways a brain can learn a category</h1>
+  <div class="two-hyp">
+    <div class="card g">
+      <div class="spark">📈</div>
+      <h3>Continuous restructuring</h3>
+      <p>The representation drifts <b>monotonically</b>. Each session is a little
+      further along the same trajectory. Similarity between sessions falls off
+      smoothly with their separation in time.</p>
+      <p class="muted">Prediction: a graded ramp. No single session stands apart.</p>
+    </div>
+    <div class="card a">
+      <div class="spark">⚡</div>
+      <h3>Discrete transition</h3>
+      <p>The system <b>jumps</b> from one regime to another qualitatively distinct
+      state at some point, then holds. Sessions cluster into a "before" and an
+      "after."</p>
+      <p class="muted">Prediction: a step. A plateau on each side of one boundary.</p>
+    </div>
+  </div>
+  <div class="cap"><div class="col take muted">
+    These are the two templates fit to <b>every</b> modality below. The whole talk is:
+    which one does the EEG prefer — and can five sessions even tell them apart?</div></div>
+</section>
+
+<!-- 3 THE DEVICE -->
+<section class="slide">
+  <div class="kicker">One analytic device, applied everywhere</div>
+  <h1>Reduce each modality to a block-similarity geometry, then let models compete</h1>
+  <div class="figwrap"><img src="figures/mvpa_stim_locked_cat_window_transfer_model_predictions.png" alt="model prediction templates"></div>
+  <div class="cap">
+    <div class="col"><b>How it works.</b> At each timepoint, build the cross-block
+      similarity matrix, then score three model families by BIC: <b>Baseline</b> (no
+      change), <b>Continuous</b> (a smooth ramp, top panel), and <b>Discrete-at-block-N</b>
+      (a step, lower panels — here shown at the 5-session resolution).</div>
+    <div class="col take"><b>Why it's fair.</b> The same geometry, the same scoring, the
+      same templates across ERP, connectivity, MVPA, RSA and rest — so differences
+      reflect the signal, not the pipeline.</div>
+  </div>
+</section>
+
+<!-- 4 BEHAVIOR -->
+<section class="slide">
+  <div class="kicker">Behavioural anchor <span class="tag abr">abrupt</span></div>
+  <h1>Behaviour switches strategy inside the first session — then holds</h1>
+  <div class="figwrap"><img src="figures/decision_bound_block_model_evidence.png" alt="decision bound model weights over blocks"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Decision-bound model weights over the 25 blocks.
+      The <b>2-D procedural (GLC)</b> boundary overtakes 1-D rule use and reaches ~0.9 by
+      block ≈6 — the end of the first EEG session — then plateaus for 15 blocks.</div>
+    <div class="col take"><b>Takeaway.</b> The behavioural transition to a procedural
+      strategy is <b>early and step-like</b>. This is the clock everything neural gets
+      compared against.</div>
+  </div>
+</section>
+
+<!-- 5 ERP GA -->
+<section class="slide">
+  <div class="kicker">1 · Event-related potentials</div>
+  <h1>Robust, well-formed evoked responses at every session</h1>
+  <div class="figwrap"><img src="figures/erp_grand_average_stim_all.png" alt="stimulus-locked ERPs by day"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Butterfly plots of stimulus-locked ERPs, one panel
+      per session. Clean P1/N1 and later deflections; morphology is broadly stable across
+      D1–D5 — the raw signal quality is not the story.</div>
+    <div class="col take"><b>Takeaway.</b> Any learning effect is a <b>redistribution</b>
+      within a stable evoked response, not its appearance or disappearance. That motivates
+      the geometry approach.</div>
+  </div>
+</section>
+
+<!-- 6 ERP MODEL -->
+<section class="slide">
+  <div class="kicker">1 · ERP <span class="tag abr">leans abrupt</span></div>
+  <h1>ERP geometry favours an early step — with continuous close behind</h1>
+  <div class="figwrap"><img src="figures/erp_model_timecourse.png" alt="ERP model evidence over time"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Evidence above baseline for each model, over
+      post-stimulus time. <b>Discrete-after-D1</b> (purple) sits highest, <b>Continuous</b>
+      (black) just below; both peak in the 200–300 ms window. Later splits (D2–D4) stay at
+      or below baseline.</div>
+    <div class="col take"><b>Takeaway.</b> The ERP topographic geometry is best explained by
+      a transition after the first session — but purple and black are close, the first
+      hint of an identifiability problem.</div>
+  </div>
+</section>
+
+<!-- 7 CONNECT ROI -->
+<section class="slide">
+  <div class="kicker">2 · Functional connectivity (imCoh) <span class="tag abr">cleanest step</span></div>
+  <h1>Day 1 sits apart; sessions 2–5 bunch together</h1>
+  <div class="figwrap"><img src="figures/connect_roi_timecourse_visual_frontal_central.png" alt="connectivity by ROI and day"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Visual→frontal and visual→central connectivity over
+      time, coloured by session. In the 250–450 ms window <b>D1 (dark) is clearly lowest</b>;
+      D2–D5 overlap in a tight band above it.</div>
+    <div class="col take"><b>Takeaway.</b> This is the single clearest picture of a
+      <b>step + plateau</b>: one jump after the first session, not an evenly spaced ramp.</div>
+  </div>
+</section>
+
+<!-- 8 CONNECT BLOCK MODEL -->
+<section class="slide">
+  <div class="kicker">2 · Connectivity — within-session resolution</div>
+  <h1>The best step lands early (blocks ~3–5) — continuous ties it</h1>
+  <div class="figwrap"><img src="figures/connect_block_model_timecourse.png" alt="connectivity block model evidence"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Now with 24 candidate split-blocks. The winning
+      curves are the <b>early splits B3–B5</b> (blues) and <b>Continuous</b> (thick black),
+      overlapping at the top; late splits (reds/purples) are weak. Peaks in the 250–400 ms
+      decision window.</div>
+    <div class="col take"><b>Takeaway.</b> When we give the model the resolution to place the
+      step, it lands <b>at the end of session 1</b> — matching behaviour. But "early step"
+      and "continuous" remain statistically entangled.</div>
+  </div>
+</section>
+
+<!-- 9 CONNECT CENTRAL-FRONTAL -->
+<section class="slide">
+  <div class="kicker">2 · Connectivity <span class="tag grad">a second, gradual process</span></div>
+  <h1>A slower drift: coupling shifts toward central/motor sites over sessions 3–5</h1>
+  <div class="figwrap"><img src="figures/connect_roi_timecourse_visual_central_minus_frontal.png" alt="visual-central minus visual-frontal"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Visual→central <em>minus</em> visual→frontal
+      connectivity. D1–D2 hover near zero; <b>D3, D4, D5 develop a positive central preference</b>
+      (~+0.015) that grows across the later sessions.</div>
+    <div class="col take"><b>Takeaway.</b> Not everything is front-loaded. A
+      <b>gradual, late</b> re-routing toward motor circuitry continues after the strategy is
+      set — the automatization signature.</div>
+  </div>
+</section>
+
+<!-- 10 MVPA TIME RESOLVED -->
+<section class="slide">
+  <div class="kicker">3 · Linear MVPA (category decoding)</div>
+  <h1>Perceptual code is fixed; the decision code grows across sessions</h1>
+  <div class="figwrap"><img src="figures/mvpa_stim_locked_cat_time_resolved_auc.png" alt="time-resolved category decoding"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Category-decoding AUC over time. The <b>early ~80 ms
+      transient is identical across sessions</b> (sensory). The <b>late 300–600 ms component
+      grows</b>: D1 lowest and flat (~0.54), D3–D5 highest (~0.60).</div>
+    <div class="col take"><b>Takeaway.</b> Two components with opposite stories — a stable
+      perceptual peak (built-in control) and a learning-driven decision peak.</div>
+  </div>
+</section>
+
+<!-- 11 MVPA ROI -->
+<section class="slide">
+  <div class="kicker">3 · Linear MVPA — where the signal lives</div>
+  <h1>The learning signal is central; visual sensors are a clean control</h1>
+  <div class="figwrap"><img src="figures/mvpa_stim_locked_cat_roi_time_resolved_auc.png" alt="decoding by sensor region"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Decoding split by region. <b>Central sensors</b> carry
+      the big late effect (D1 lowest → D3–5 high); <b>frontal</b> shows a weaker version;
+      <b>visual</b> shows only the stable early transient.</div>
+    <div class="col take"><b>Takeaway.</b> Learning reorganises a <b>central/motor</b> decision
+      representation, sparing early visual coding — consistent with a procedural account.</div>
+  </div>
+</section>
+
+<!-- 12 MVPA PEAK + BEHAVIOR -->
+<section class="slide">
+  <div class="kicker">3 · Linear MVPA <span class="tag grad">graded climb</span></div>
+  <h1>The late decoder tracks behaviour; the early one doesn't</h1>
+  <div class="figwrap"><img src="figures/mvpa_stim_locked_cat_peak_and_behavior.png" alt="peak AUC and behaviour"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Top: early-peak AUC is flat across days; late-peak AUC
+      <b>climbs D1→D4</b> then plateaus. Bottom: late AUC correlates with human category
+      accuracy (<b>r = 0.44</b>); early AUC does not (r = −0.07).</div>
+    <div class="col take"><b>Takeaway.</b> The decision-window signal is <b>behaviourally
+      meaningful</b>, and its across-day shape here looks more ramp-like than step-like.</div>
+  </div>
+</section>
+
+<!-- 13 MVPA BLOCK MODEL -->
+<section class="slide">
+  <div class="kicker">3 · Linear MVPA — model competition</div>
+  <h1>Same verdict as connectivity: continuous ≈ early step, tied at the top</h1>
+  <div class="figwrap"><img src="figures/mvpa_block_model_timecourse.png" alt="MVPA block model evidence"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Model evidence for the decoding geometry.
+      <b>Continuous</b> (black) and the <b>early splits B4–B5</b> (blues) run together well
+      above all other models, peaking at ~0.4 s.</div>
+    <div class="col take"><b>Takeaway.</b> A third independent modality lands on the same
+      two-way tie — the pattern is real and reproducible, and so is the ambiguity.</div>
+  </div>
+</section>
+
+<!-- 14 GRU -->
+<section class="slide">
+  <div class="kicker">4 · GRU sequence MVPA <span class="tag expl">consistent, not decisive</span></div>
+  <h1>A recurrent decoder recovers the ordering but can't adjudicate the models</h1>
+  <div class="figwrap"><img src="figures/rnn_mvpa_gru_early_exit_auc.png" alt="GRU early-exit decoding"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> GRU early-exit AUC reproduces the day-ordering (D1–D2
+      low, D3–D5 high in the late window). But its transfer-geometry model comparison
+      (not shown) hovers <b>at or below baseline</b> — noisy and uninformative.</div>
+    <div class="col take"><b>Takeaway.</b> Treat the GRU as a <b>robustness check</b> on the
+      decoding-growth result, not as a separate vote on gradual-vs-abrupt.</div>
+  </div>
+</section>
+
+<!-- 15 RSA MODELS -->
+<section class="slide">
+  <div class="kicker">5 · Representational similarity analysis</div>
+  <h1>Four candidate geometries, from perceptual to decisional</h1>
+  <div class="figwrap"><img src="figures/rsa_model_prediction_rdms.png" alt="RSA model RDMs"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> The II category space and the model RDMs regressed
+      against neural geometry: <b>physical distance</b> (perceptual), <b>category/response</b>,
+      <b>boundary difficulty</b>, and <b>signed boundary position</b> (decisional).</div>
+    <div class="col take"><b>Takeaway.</b> RSA asks a question the others can't: <b>what content</b>
+      is changing — perceptual or decision-related?</div>
+  </div>
+</section>
+
+<!-- 16 RSA FITS -->
+<section class="slide">
+  <div class="kicker">5 · RSA <span class="tag grad">graded</span> <span class="tag ctrl">+ control</span></div>
+  <h1>Perceptual geometry is fixed; category &amp; boundary content grow D1→D5</h1>
+  <div class="figwrap"><img src="figures/rsa_stim_windowed_model_fit_timecourses.png" alt="RSA model fit timecourses"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Model fit over time, per session. <b>Physical distance</b>
+      peaks early and overlaps for all days (control). <b>Category/response</b> and
+      <b>signed boundary</b> rise late and are ordered D1 (low) → D5 (high).</div>
+    <div class="col take"><b>Takeaway.</b> The growing signal is specifically
+      <b>decision/category geometry</b>. On gradual-vs-abrupt alone this mostly re-expresses
+      the ERP A–B contrast — its unique value is the <em>content</em> attribution.</div>
+  </div>
+</section>
+
+<!-- 17 LATENT -->
+<section class="slide">
+  <div class="kicker">Latent-source analysis <span class="tag expl">clean timecourse / fragile model</span></div>
+  <h1>Same day-ordering from a latent decision axis</h1>
+  <div class="figwrap"><img src="figures/latent_category_evidence_timecourse.png" alt="latent category evidence timecourse"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Cross-validated category evidence along a latent axis.
+      Clean and consistent with the decoders: stable early transient, late component ordered
+      D1 (low) → D3–D5 (high).</div>
+    <div class="col take"><b>Takeaway.</b> The <b>timecourse</b> is a solid convergent replication.
+      The latent <b>model-evidence</b> version (boxplots) is outlier-driven and I would not lean
+      on it — keep the timecourse, park the model fit.</div>
+  </div>
+</section>
+
+<!-- 18 HMM -->
+<section class="slide">
+  <div class="kicker">HMM state dynamics <span class="tag expl">exploratory</span></div>
+  <h1>A dominant decision-state emerges on Day 2, then normalises</h1>
+  <div class="figwrap"><img src="figures/sequence_hmm_mvpa_decision_stim_0_800_state_occupancy_timecourse_4states.png" alt="HMM state occupancy"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> Occupancy of 4 latent states over time, per session.
+      D1 is near-uniform (~0.25 each); on <b>D2 one state (S0) jumps to ~0.40</b> and dominates;
+      by D5 occupancy re-balances.</div>
+    <div class="col take"><b>Takeaway.</b> Qualitatively consistent with an early transition,
+      but state labels aren't anchored and the effect is noisy — <b>exploratory only</b>, don't
+      over-interpret.</div>
+  </div>
+</section>
+
+<!-- 19 REST CONTROL -->
+<section class="slide">
+  <div class="kicker">6 · Resting-state control <span class="tag ctrl">negative control passes</span></div>
+  <h1>No reliable resting-state change — the D1 "step" is one outlier</h1>
+  <div class="figwrap"><img src="figures/rest_day_geometry_model_evidence.png" alt="resting-state model evidence"></div>
+  <div class="cap">
+    <div class="col"><b>How to read.</b> The same model competition on <b>resting</b> geometry.
+      Every model's median hugs zero; the Discrete-D1 box only looks elevated because of a
+      <b>single outlier (~25)</b>.</div>
+    <div class="col take"><b>Takeaway.</b> The task effects are <b>not</b> generic day-to-day
+      drift (montage, arousal, time-of-day). This is the control the whole story needs, and it
+      passes.</div>
+  </div>
+</section>
+
+<!-- 20 SYNTHESIS -->
+<section class="slide">
+  <div class="kicker">What I see</div>
+  <h1>Not either/or — two processes on two timescales</h1>
+  <div class="grid2">
+    <div class="col">
+      <div class="card a" style="margin-bottom:.7em">
+        <h3>⚡ Fast: an early, step-like acquisition</h3>
+        <p>A near-abrupt reorganisation locked to the behavioural switch to a procedural
+        boundary — done by session 2. Carried by the <b>D1-vs-rest gap</b> in connectivity,
+        ERP geometry, and the HMM.</p>
+      </div>
+      <div class="card g">
+        <h3>📈 Slow: gradual automatization</h3>
+        <p>A continued sharpening of the central decision representation and a drift of
+        connectivity toward motor sites across sessions 3–5. Carried by the
+        <b>graded late-AUC climb</b>, RSA content, and central-minus-frontal coupling.</p>
+      </div>
+    </div>
+    <div class="col big">
+      <b>The honest caveat.</b>
+      <ul>
+        <li>"Continuous" and "one early step" are <b>statistically tied everywhere</b> — because
+        with only 5 sessions and most change front-loaded, a ramp and an early step make nearly
+        identical predictions. That tie is a <b>property of the design</b>, not a null result.</li>
+        <li>The within-session 25-block resolution is the real lever: it localises the step to
+        <b>blocks ~3–5</b>, aligned with behaviour.</li>
+        <li>ΔBIC ranks models but isn't calibrated here (RDM cells aren't independent) — use it
+        for ordering, backed by a subject bootstrap.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 21 SCORECARD -->
+<section class="slide">
+  <div class="kicker">Where each line of evidence leans</div>
+  <h1>The scorecard</h1>
+  <table class="syn">
+    <tr><th>Analysis</th><th>Signature</th><th>Leans</th></tr>
+    <tr><td>Behaviour (decision bound)</td><td>2-D procedural weight jumps to plateau by block ~6</td><td class="lean-a">abrupt / early</td></tr>
+    <tr><td>Connectivity ROI (D1 vs rest)</td><td>D1 below a tight D2–D5 band</td><td class="lean-a">abrupt / early</td></tr>
+    <tr><td>ERP geometry model</td><td>Discrete-D1 ≳ Continuous &gt; baseline</td><td class="lean-a">abrupt (weakly)</td></tr>
+    <tr><td>Connectivity / MVPA block models</td><td>Continuous ≈ early-step, tied</td><td class="muted">ambiguous by design</td></tr>
+    <tr><td>Late decoding AUC × behaviour</td><td>Graded D1→D4 climb, r = 0.44</td><td class="lean-g">gradual</td></tr>
+    <tr><td>RSA category/boundary content</td><td>Ordered rise D1→D5</td><td class="lean-g">gradual</td></tr>
+    <tr><td>Central-minus-frontal coupling</td><td>Late shift over D3–D5</td><td class="lean-g">gradual (late)</td></tr>
+    <tr><td>HMM state occupancy</td><td>Dominant state emerges D2</td><td class="lean-a">abrupt (exploratory)</td></tr>
+    <tr><td>Perceptual controls (early peak, physical RSA, visual ROI)</td><td>Flat across sessions</td><td class="lean-n">no change ✓</td></tr>
+    <tr><td>Resting-state geometry</td><td>No reliable change; D1 = 1 outlier</td><td class="lean-n">no change ✓</td></tr>
+  </table>
+</section>
+
+<!-- 22 WHAT WOULD SETTLE IT -->
+<section class="slide">
+  <div class="kicker">What would settle the gradual-vs-abrupt question</div>
+  <h1>Four moves, in priority order</h1>
+  <ul class="big">
+    <li><b>Exploit within-session block resolution.</b> The 25-block models can already place a
+      step. Formally test, per subject, whether <b>discrete-at-best-block beats continuous</b> —
+      and whether that best block clusters early. This is your strongest existing lever; foreground it.</li>
+    <li><b>Change-point / piecewise fit on the plateau.</b> Fit a step-then-flat vs a straight ramp
+      to each modality's day-trajectory with a subject bootstrap. Front-loaded change alone won't
+      separate them — test the <b>flatness of D2–D5</b> directly.</li>
+    <li><b>Anchor abruptness to behaviour per subject.</b> If the neural step and the behavioural
+      GLC switch co-occur <b>within subject</b>, that's far stronger than either group-mean step.</li>
+    <li><b>Prune redundancy.</b> Keep RSA for the <em>content</em> claim (it's decision geometry,
+      not perceptual). Retire the RSA and latent continuous-vs-abrupt model fits — they restate the
+      ERP A–B contrast without adding independent evidence.</li>
+  </ul>
+  <div class="cap"><div class="col take muted">
+    Bottom line: the data support <b>early procedural acquisition plus slower automatization</b>.
+    "Purely gradual vs purely abrupt" is, with five sessions, partly unanswerable — so make the
+    claim you <em>can</em> defend: a fast behaviour-locked reorganisation followed by continued refinement.</div></div>
+</section>
+
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=slides.findIndex(s=>s.classList.contains('on')); if(i<0)i=0;
+  const bar=document.getElementById('bar');
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+    bar.style.width=((i+1)/slides.length*100)+'%';
+  }
+  function next(){show(i+1)} function prev(){show(i-1)}
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+    else if(e.key==='Home'){show(0)} else if(e.key==='End'){show(slides.length-1)}
+  });
+  document.addEventListener('click',e=>{ if(e.target.closest('a'))return;
+    (e.clientX < innerWidth*0.32 ? prev : next)(); });
+  show(i);
+</script>
+</body>
+</html>
